@@ -8,13 +8,28 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.RealtimeModule = void 0;
 const common_1 = require("@nestjs/common");
+const jwt_1 = require("@nestjs/jwt");
+const config_1 = require("@nestjs/config");
 const socket_gateway_1 = require("./socket/socket.gateway");
 let RealtimeModule = class RealtimeModule {
 };
 exports.RealtimeModule = RealtimeModule;
 exports.RealtimeModule = RealtimeModule = __decorate([
     (0, common_1.Module)({
+        imports: [
+            config_1.ConfigModule,
+            jwt_1.JwtModule.registerAsync({
+                inject: [config_1.ConfigService],
+                useFactory: (config) => ({
+                    secret: config.get('JWT_SECRET') ?? 'dev-secret',
+                    signOptions: {
+                        expiresIn: config.get('JWT_EXPIRES_IN') ?? '7d',
+                    },
+                }),
+            }),
+        ],
         providers: [socket_gateway_1.SocketGateway],
+        exports: [socket_gateway_1.SocketGateway],
     })
 ], RealtimeModule);
 //# sourceMappingURL=realtime.module.js.map

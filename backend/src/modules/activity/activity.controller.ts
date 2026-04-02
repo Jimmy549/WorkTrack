@@ -20,13 +20,13 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ActivityService } from './activity.service';
-import { ActivityType } from './schemas/activity-log.schema';
+import type { ActivityType } from './schemas/activity-log.schema';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Role } from '../../common/constants/roles.enum';
-import { JwtPayload } from '../../common/interfaces/jwt-payload.interface';
+import type { JwtPayload } from '../../common/interfaces/jwt-payload.interface';
 
 // ── DTOs ─────────────────────────────────────────────────────────────────────
 

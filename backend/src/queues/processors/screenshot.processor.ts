@@ -102,7 +102,13 @@ export class ScreenshotProcessor {
 
     const results: string[] = [];
     for (const item of screenshots) {
-      const ss = await this.screenshotsService.ingest({ ...item, userId });
+      const ss = await this.screenshotsService.ingest({
+        userId,
+        base64Image: item.base64Image,
+        activeApp: item.activeApp,
+        capturedAt: item.capturedAt ? new Date(item.capturedAt) : undefined,
+        activityPercent: item.activityPercent,
+      });
       results.push((ss._id as { toString(): string }).toString());
     }
 

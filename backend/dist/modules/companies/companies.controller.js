@@ -17,50 +17,72 @@ const common_1 = require("@nestjs/common");
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 const companies_service_1 = require("./companies.service");
+const jwt_auth_guard_1 = require("../../common/guards/jwt-auth.guard");
+const roles_guard_1 = require("../../common/guards/roles.guard");
+const roles_decorator_1 = require("../../common/decorators/roles.decorator");
+const current_user_decorator_1 = require("../../common/decorators/current-user.decorator");
+const roles_enum_1 = require("../../common/constants/roles.enum");
 class CreateCompanyDto {
     name;
-    ownerUserId;
+    logoUrl;
 }
 __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateCompanyDto.prototype, "name", void 0);
 __decorate([
+    (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
-], CreateCompanyDto.prototype, "ownerUserId", void 0);
+], CreateCompanyDto.prototype, "logoUrl", void 0);
 let CompaniesController = class CompaniesController {
     companiesService;
     constructor(companiesService) {
         this.companiesService = companiesService;
     }
-    create(dto) {
-        return this.companiesService.create(dto.name, dto.ownerUserId);
+    create(dto, user) {
+        return this.companiesService.create(dto.name, user.sub, dto.logoUrl);
     }
-    list() {
-        return this.companiesService.findAll();
+    findAll(page, limit) {
+        return this.companiesService.findAll(page, limit);
+    }
+    findOne(id) {
+        return this.companiesService.findById(id);
     }
 };
 exports.CompaniesController = CompaniesController;
 __decorate([
     (0, common_1.Post)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Create a company' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Create a new company workspace' }),
     __param(0, (0, common_1.Body)()),
+    __param(1, (0, current_user_decorator_1.CurrentUser)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [CreateCompanyDto]),
+    __metadata("design:paramtypes", [CreateCompanyDto, Object]),
     __metadata("design:returntype", void 0)
 ], CompaniesController.prototype, "create", null);
 __decorate([
     (0, common_1.Get)(),
-    (0, swagger_1.ApiOperation)({ summary: 'List companies' }),
+    (0, roles_decorator_1.Roles)(roles_enum_1.Role.Admin),
+    (0, swagger_1.ApiOperation)({ summary: 'List all companies (admin only)' }),
+    __param(0, (0, common_1.Query)('page', new common_1.DefaultValuePipe(1), common_1.ParseIntPipe)),
+    __param(1, (0, common_1.Query)('limit', new common_1.DefaultValuePipe(20), common_1.ParseIntPipe)),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
+    __metadata("design:paramtypes", [Number, Number]),
     __metadata("design:returntype", void 0)
-], CompaniesController.prototype, "list", null);
+], CompaniesController.prototype, "findAll", null);
+__decorate([
+    (0, common_1.Get)(':id'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get company details by ID' }),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], CompaniesController.prototype, "findOne", null);
 exports.CompaniesController = CompaniesController = __decorate([
     (0, swagger_1.ApiTags)('Companies'),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, common_1.Controller)('companies'),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
+    (0, common_1.Controller)({ path: 'companies', version: '1' }),
     __metadata("design:paramtypes", [companies_service_1.CompaniesService])
 ], CompaniesController);
 //# sourceMappingURL=companies.controller.js.map

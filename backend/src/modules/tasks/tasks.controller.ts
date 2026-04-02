@@ -25,8 +25,8 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Role } from '../../common/constants/roles.enum';
-import { JwtPayload } from '../../common/interfaces/jwt-payload.interface';
-import { TaskStatus, TaskPriority } from './schemas/task.schema';
+import type { JwtPayload } from '../../common/interfaces/jwt-payload.interface';
+import type { TaskStatus, TaskPriority } from './schemas/task.schema';
 
 class CreateTaskDto {
   @IsString() projectId!: string;

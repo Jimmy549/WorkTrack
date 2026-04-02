@@ -8,15 +8,23 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.TimeEntriesModule = void 0;
 const common_1 = require("@nestjs/common");
+const mongoose_1 = require("@nestjs/mongoose");
 const time_entries_controller_1 = require("./time-entries.controller");
 const time_entries_service_1 = require("./time-entries.service");
+const time_entry_schema_1 = require("./schemas/time-entry.schema");
 let TimeEntriesModule = class TimeEntriesModule {
 };
 exports.TimeEntriesModule = TimeEntriesModule;
 exports.TimeEntriesModule = TimeEntriesModule = __decorate([
     (0, common_1.Module)({
+        imports: [
+            mongoose_1.MongooseModule.forFeature([
+                { name: time_entry_schema_1.TimeEntry.name, schema: time_entry_schema_1.TimeEntrySchema },
+            ]),
+        ],
         controllers: [time_entries_controller_1.TimeEntriesController],
         providers: [time_entries_service_1.TimeEntriesService],
+        exports: [time_entries_service_1.TimeEntriesService, mongoose_1.MongooseModule],
     })
 ], TimeEntriesModule);
 //# sourceMappingURL=time-entries.module.js.map

@@ -8,52 +8,123 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+var AuthService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthService = void 0;
 const common_1 = require("@nestjs/common");
 const jwt_1 = require("@nestjs/jwt");
+const mongoose_1 = require("@nestjs/mongoose");
+const mongoose_2 = require("mongoose");
 const bcrypt_1 = require("bcrypt");
-const users_service_1 = require("../users/users.service");
-let AuthService = class AuthService {
-    usersService;
+const user_schema_1 = require("../users/schemas/user.schema");
+let AuthService = AuthService_1 = class AuthService {
+    userModel;
     jwtService;
-    constructor(usersService, jwtService) {
-        this.usersService = usersService;
+    logger = new common_1.Logger(AuthService_1.name);
+    constructor(userModel, jwtService) {
+        this.userModel = userModel;
         this.jwtService = jwtService;
     }
-    async register(fullName, email, password) {
-        if (this.usersService.findByEmail(email)) {
-            throw new common_1.BadRequestException('Email is already registered');
+    async register(dto) {
+        const existing = await this.userModel
+            .findOne({ email: dto.email.toLowerCase() })
+            .lean();
+        if (existing) {
+            throw new common_1.ConflictException(`An account with email '${dto.email}' already exists.`);
         }
-        const passwordHash = await (0, bcrypt_1.hash)(password, 10);
-        const user = this.usersService.create({
-            fullName,
-            email,
-            passwordHash,
-            isActive: true,
-        });
-        return this.issueToken(user.id, user.email);
+        const passwordHash = await (0, bcrypt_1.hash)(dto.password, 12);
+        let user;
+        try {
+            user = await this.userModel.create({
+                fullName: dto.fullName,
+                email: dto.email.toLowerCase(),
+                passwordHash,
+                role: dto.role ?? 'employee',
+                isActive: true,
+            });
+        }
+        catch (err) {
+            if (err.code === 11000) {
+                throw new common_1.ConflictException(`An account with email '${dto.email}' already exists.`);
+            }
+            this.logger.error('User creation failed', err);
+            throw new common_1.InternalServerErrorException('Failed to create account. Please try again.');
+        }
+        this.logger.log(`New user registered: ${user.email} (${user._id})`);
+        return this.issueTokens(user);
     }
     async login(email, password) {
-        const user = this.usersService.findByEmail(email);
+        const user = await this.userModel
+            .findOne({ email: email.toLowerCase() })
+            .select('+passwordHash')
+            .exec();
         if (!user) {
-            throw new common_1.UnauthorizedException('Invalid credentials');
+            throw new common_1.UnauthorizedException('Invalid email or password.');
         }
-        const valid = await (0, bcrypt_1.compare)(password, user.passwordHash);
-        if (!valid) {
-            throw new common_1.UnauthorizedException('Invalid credentials');
+        if (!user.isActive) {
+            throw new common_1.UnauthorizedException('Your account has been suspended. Contact your administrator.');
         }
-        return this.issueToken(user.id, user.email);
+        const isPasswordValid = await (0, bcrypt_1.compare)(password, user.passwordHash);
+        if (!isPasswordValid) {
+            throw new common_1.UnauthorizedException('Invalid email or password.');
+        }
+        this.logger.log(`User logged in: ${user.email} (${user._id})`);
+        return this.issueTokens(user);
     }
-    issueToken(sub, email) {
-        const accessToken = this.jwtService.sign({ sub, email });
-        return { accessToken, tokenType: 'Bearer' };
+    issueTokens(user) {
+        if (!user._id) {
+            throw new common_1.BadRequestException('User document missing _id');
+        }
+        const payload = {
+            sub: user._id.toString(),
+            email: user.email,
+            role: user.role,
+        };
+        const accessToken = this.jwtService.sign(payload);
+        return {
+            accessToken,
+            tokenType: 'Bearer',
+            user: {
+                id: payload.sub,
+                email: user.email,
+                fullName: user.fullName,
+                role: user.role,
+                companyId: user.companyId?.toString() ?? null,
+            },
+        };
+    }
+    async changePassword(userId, oldPassword, newPassword) {
+        const user = await this.userModel
+            .findById(userId)
+            .select('+passwordHash')
+            .exec();
+        if (!user) {
+            throw new common_1.NotFoundException('User not found.');
+        }
+        const isOldPasswordValid = await (0, bcrypt_1.compare)(oldPassword, user.passwordHash);
+        if (!isOldPasswordValid) {
+            throw new common_1.UnauthorizedException('Current password is incorrect.');
+        }
+        const isSamePassword = await (0, bcrypt_1.compare)(newPassword, user.passwordHash);
+        if (isSamePassword) {
+            throw new common_1.BadRequestException('New password must be different from the current password.');
+        }
+        const newHash = await (0, bcrypt_1.hash)(newPassword, 12);
+        await this.userModel.findByIdAndUpdate(userId, {
+            $set: { passwordHash: newHash },
+        });
+        this.logger.log(`Password changed for user ${userId}`);
+        return { message: 'Password changed successfully.' };
     }
 };
 exports.AuthService = AuthService;
-exports.AuthService = AuthService = __decorate([
+exports.AuthService = AuthService = AuthService_1 = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [users_service_1.UsersService,
+    __param(0, (0, mongoose_1.InjectModel)(user_schema_1.User.name)),
+    __metadata("design:paramtypes", [mongoose_2.Model,
         jwt_1.JwtService])
 ], AuthService);
 //# sourceMappingURL=auth.service.js.map

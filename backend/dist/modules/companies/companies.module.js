@@ -8,15 +8,25 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CompaniesModule = void 0;
 const common_1 = require("@nestjs/common");
+const mongoose_1 = require("@nestjs/mongoose");
 const companies_controller_1 = require("./companies.controller");
 const companies_service_1 = require("./companies.service");
+const company_schema_1 = require("./schemas/company.schema");
+const user_schema_1 = require("../users/schemas/user.schema");
 let CompaniesModule = class CompaniesModule {
 };
 exports.CompaniesModule = CompaniesModule;
 exports.CompaniesModule = CompaniesModule = __decorate([
     (0, common_1.Module)({
+        imports: [
+            mongoose_1.MongooseModule.forFeature([
+                { name: company_schema_1.Company.name, schema: company_schema_1.CompanySchema },
+                { name: user_schema_1.User.name, schema: user_schema_1.UserSchema },
+            ]),
+        ],
         controllers: [companies_controller_1.CompaniesController],
         providers: [companies_service_1.CompaniesService],
+        exports: [companies_service_1.CompaniesService, mongoose_1.MongooseModule],
     })
 ], CompaniesModule);
 //# sourceMappingURL=companies.module.js.map

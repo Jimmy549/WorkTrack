@@ -20,7 +20,7 @@ import { TimeEntriesService } from './time-entries.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
-import { JwtPayload } from '../../common/interfaces/jwt-payload.interface';
+import type { JwtPayload } from '../../common/interfaces/jwt-payload.interface';
 
 class StartTimerDto {
   @IsString() taskId!: string;

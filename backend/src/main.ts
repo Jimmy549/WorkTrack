@@ -74,6 +74,7 @@ async function bootstrap() {
     .addTag('Activity', 'Desktop activity event ingestion (keyboard/mouse/idle/app/web)')
     .addTag('Reports', 'Aggregated analytics and report pipelines')
     .addTag('Dashboard', 'Dashboard summary data')
+    .addTag('Attendance', 'Employee attendance tracking (clock-in / clock-out)')
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);

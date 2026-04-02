@@ -8,7 +8,11 @@ import { APP_FILTER } from '@nestjs/core';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
-// ── Feature Modules ───────────────────────────────────────────────────────
+// ── Config ─────────────────────────────────────────────────────────────────────────────
+import configuration from './config/configuration';
+import { validateEnvironment } from './config/env.validation';
+
+// ── Feature Modules ───────────────────────────────────────────────────────────────────
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { CompaniesModule } from './modules/companies/companies.module';
@@ -20,16 +24,21 @@ import { ScreenshotsModule } from './modules/screenshots/screenshots.module';
 import { ActivityModule } from './modules/activity/activity.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { ReportsModule } from './modules/reports/reports.module';
+import { AttendanceModule } from './modules/attendance/attendance.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { QueuesModule } from './queues/queues.module';
 
-// ── Global Filters ────────────────────────────────────────────────────────
+// ── Global Filters ───────────────────────────────────────────────────────────────────
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 
 @Module({
   imports: [
-    // ── Core config (global) ────────────────────────────────────────────
-    ConfigModule.forRoot({ isGlobal: true }),
+    // ── Core config (global) + validation ──────────────────────────────────────────────────────
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [configuration],
+      validate: validateEnvironment,
+    }),
 
     // ── Event bus ───────────────────────────────────────────────────────
     EventEmitterModule.forRoot(),
@@ -67,7 +76,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
       }),
     }),
 
-    // ── Feature modules ──────────────────────────────────────────────────
+    // ── Feature modules ───────────────────────────────────────────────────────────────────────
     AuthModule,
     UsersModule,
     CompaniesModule,
@@ -79,6 +88,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
     ActivityModule,
     DashboardModule,
     ReportsModule,
+    AttendanceModule,
     RealtimeModule,
     QueuesModule,
   ],

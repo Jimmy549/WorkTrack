@@ -4,6 +4,7 @@ import {
   Injectable,
   InternalServerErrorException,
   Logger,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -159,5 +160,60 @@ export class AuthService {
         companyId: user.companyId?.toString() ?? null,
       },
     };
+  }
+
+  // ────────────────────────────────────────────────────────────────────────
+  // CHANGE PASSWORD
+  // ────────────────────────────────────────────────────────────────────────
+
+  /**
+   * Allows an authenticated user to change their own password.
+   * - Verifies the current password before allowing the change
+   * - Re-hashes the new password with bcrypt cost-12
+   * - Generic error messages prevent information leakage
+   *
+   * @param userId      - Authenticated user's MongoDB _id (from JWT)
+   * @param oldPassword - Plain-text current password for verification
+   * @param newPassword - Plain-text new password (min 8 chars enforced by controller DTO)
+   */
+  async changePassword(
+    userId: string,
+    oldPassword: string,
+    newPassword: string,
+  ): Promise<{ message: string }> {
+    // Fetch the user including their password hash
+    const user = await this.userModel
+      .findById(userId)
+      .select('+passwordHash')
+      .exec();
+
+    if (!user) {
+      throw new NotFoundException('User not found.');
+    }
+
+    // Verify the current password
+    const isOldPasswordValid = await compare(oldPassword, user.passwordHash);
+    if (!isOldPasswordValid) {
+      throw new UnauthorizedException(
+        'Current password is incorrect.',
+      );
+    }
+
+    // Prevent re-using the same password
+    const isSamePassword = await compare(newPassword, user.passwordHash);
+    if (isSamePassword) {
+      throw new BadRequestException(
+        'New password must be different from the current password.',
+      );
+    }
+
+    // Hash and persist the new password
+    const newHash = await hash(newPassword, 12);
+    await this.userModel.findByIdAndUpdate(userId, {
+      $set: { passwordHash: newHash },
+    });
+
+    this.logger.log(`Password changed for user ${userId}`);
+    return { message: 'Password changed successfully.' };
   }
 }

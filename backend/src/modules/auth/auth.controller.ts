@@ -54,6 +54,16 @@ class LoginDto {
   password!: string;
 }
 
+/** Data Transfer Object for changing password */
+class ChangePasswordDto {
+  @IsString()
+  oldPassword!: string;
+
+  @IsString()
+  @MinLength(8, { message: 'New password must be at least 8 characters.' })
+  newPassword!: string;
+}
+
 // ── Controller ───────────────────────────────────────────────────────────────
 
 @ApiTags('Auth')
@@ -101,5 +111,29 @@ export class AuthController {
   @ApiResponse({ status: 401, description: 'Missing or invalid token.' })
   getMe(@CurrentUser() user: JwtPayload) {
     return user;
+  }
+
+  /**
+   * POST /api/v1/auth/change-password
+   * Allows an authenticated user to update their password.
+   * Requires the current password for verification.
+   */
+  @Post('change-password')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Change the authenticated user\'s password' })
+  @ApiResponse({ status: 200, description: 'Password changed successfully.' })
+  @ApiResponse({ status: 401, description: 'Current password incorrect.' })
+  @ApiResponse({ status: 400, description: 'New password same as old, or validation error.' })
+  changePassword(
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: ChangePasswordDto,
+  ) {
+    return this.authService.changePassword(
+      user.sub,
+      dto.oldPassword,
+      dto.newPassword,
+    );
   }
 }
