@@ -99,7 +99,7 @@ export class ReportsService {
           as: 'project',
         },
       },
-      { $unwind: { path: '$project', preserveNullAndEmpty: false } },
+      { $unwind: { path: '$project', preserveNullAndEmptyArrays: false } },
       // Filter by companyId after the join
       {
         $match: {
@@ -164,7 +164,7 @@ export class ReportsService {
           as: 'user',
         },
       },
-      { $unwind: { path: '$user', preserveNullAndEmpty: false } },
+      { $unwind: { path: '$user', preserveNullAndEmptyArrays: false } },
       {
         $project: {
           _id: 0,
@@ -229,7 +229,7 @@ export class ReportsService {
           as: 'project',
         },
       },
-      { $unwind: { path: '$project', preserveNullAndEmpty: false } },
+      { $unwind: { path: '$project', preserveNullAndEmptyArrays: false } },
       { $match: { 'project.companyId': new Types.ObjectId(companyId) } },
       {
         $group: {
@@ -245,7 +245,7 @@ export class ReportsService {
           as: 'user',
         },
       },
-      { $unwind: { path: '$user', preserveNullAndEmpty: false } },
+      { $unwind: { path: '$user', preserveNullAndEmptyArrays: false } },
       {
         $project: {
           _id: 0,
@@ -290,7 +290,7 @@ export class ReportsService {
           as: 'project',
         },
       },
-      { $unwind: { path: '$project', preserveNullAndEmpty: false } },
+      { $unwind: { path: '$project', preserveNullAndEmptyArrays: false } },
       { $match: { 'project.companyId': new Types.ObjectId(companyId) } },
       {
         $group: {
@@ -346,7 +346,7 @@ export class ReportsService {
           as: 'task',
         },
       },
-      { $unwind: { path: '$task', preserveNullAndEmpty: false } },
+      { $unwind: { path: '$task', preserveNullAndEmptyArrays: false } },
       {
         $project: {
           _id: 0,

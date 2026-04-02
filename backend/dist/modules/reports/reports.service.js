@@ -74,7 +74,7 @@ let ReportsService = ReportsService_1 = class ReportsService {
                     as: 'project',
                 },
             },
-            { $unwind: { path: '$project', preserveNullAndEmpty: false } },
+            { $unwind: { path: '$project', preserveNullAndEmptyArrays: false } },
             {
                 $match: {
                     'project.companyId': new mongoose_2.Types.ObjectId(companyId),
@@ -126,7 +126,7 @@ let ReportsService = ReportsService_1 = class ReportsService {
                     as: 'user',
                 },
             },
-            { $unwind: { path: '$user', preserveNullAndEmpty: false } },
+            { $unwind: { path: '$user', preserveNullAndEmptyArrays: false } },
             {
                 $project: {
                     _id: 0,
@@ -180,7 +180,7 @@ let ReportsService = ReportsService_1 = class ReportsService {
                     as: 'project',
                 },
             },
-            { $unwind: { path: '$project', preserveNullAndEmpty: false } },
+            { $unwind: { path: '$project', preserveNullAndEmptyArrays: false } },
             { $match: { 'project.companyId': new mongoose_2.Types.ObjectId(companyId) } },
             {
                 $group: {
@@ -196,7 +196,7 @@ let ReportsService = ReportsService_1 = class ReportsService {
                     as: 'user',
                 },
             },
-            { $unwind: { path: '$user', preserveNullAndEmpty: false } },
+            { $unwind: { path: '$user', preserveNullAndEmptyArrays: false } },
             {
                 $project: {
                     _id: 0,
@@ -229,7 +229,7 @@ let ReportsService = ReportsService_1 = class ReportsService {
                     as: 'project',
                 },
             },
-            { $unwind: { path: '$project', preserveNullAndEmpty: false } },
+            { $unwind: { path: '$project', preserveNullAndEmptyArrays: false } },
             { $match: { 'project.companyId': new mongoose_2.Types.ObjectId(companyId) } },
             {
                 $group: {
@@ -276,7 +276,7 @@ let ReportsService = ReportsService_1 = class ReportsService {
                     as: 'task',
                 },
             },
-            { $unwind: { path: '$task', preserveNullAndEmpty: false } },
+            { $unwind: { path: '$task', preserveNullAndEmptyArrays: false } },
             {
                 $project: {
                     _id: 0,

@@ -30,7 +30,6 @@ import { QueuesModule } from './queues/queues.module';
 
 // ── Global Filters ───────────────────────────────────────────────────────────────────
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
-
 @Module({
   imports: [
     // ── Core config (global) + validation ──────────────────────────────────────────────────────
@@ -39,10 +38,10 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
       load: [configuration],
       validate: validateEnvironment,
     }),
-
+    
     // ── Event bus ───────────────────────────────────────────────────────
     EventEmitterModule.forRoot(),
-
+    
     // ── MongoDB connection ───────────────────────────────────────────────
     MongooseModule.forRootAsync({
       inject: [ConfigService],
@@ -58,9 +57,9 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
          * Mongoose connection options:
          *  - maxPoolSize: max simultaneous connections in the pool
          *  - serverSelectionTimeoutMS: fail fast if MongoDB is unreachable
-         */
-        maxPoolSize: 10,
-        serverSelectionTimeoutMS: 5000,
+        */
+       maxPoolSize: 10,
+       serverSelectionTimeoutMS: 5000,
       }),
     }),
 

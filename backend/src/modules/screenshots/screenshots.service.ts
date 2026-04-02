@@ -57,7 +57,7 @@ export class ScreenshotsService {
       publicId,
       activeApp: dto.activeApp ?? '',
       capturedAt: dto.capturedAt ? new Date(dto.capturedAt) : new Date(),
-      activityPercent: dto.activityPercent ?? null,
+      activityPercent: dto.activityPercent ?? undefined,
     });
 
     this.logger.log(

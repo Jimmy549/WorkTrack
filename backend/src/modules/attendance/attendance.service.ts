@@ -79,12 +79,12 @@ export class AttendanceService {
     const record = await this.attendanceModel.create({
       userId: new Types.ObjectId(dto.userId),
       companyId: new Types.ObjectId(dto.companyId),
-      teamId: dto.teamId ? new Types.ObjectId(dto.teamId) : null,
+      teamId: dto.teamId ? new Types.ObjectId(dto.teamId) : undefined,
       date,
       clockInAt,
       status,
       note: dto.note ?? '',
-      ipAddress: dto.ipAddress ?? null,
+      ipAddress: dto.ipAddress ?? undefined,
     });
 
     this.logger.log(
@@ -300,7 +300,7 @@ export class AttendanceService {
           as: 'user',
         },
       },
-      { $unwind: { path: '$user', preserveNullAndEmpty: false } },
+      { $unwind: { path: '$user', preserveNullAndEmptyArrays: false } },
       {
         $project: {
           _id: 0,

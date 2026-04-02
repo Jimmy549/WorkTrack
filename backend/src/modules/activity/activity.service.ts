@@ -70,10 +70,10 @@ export class ActivityService {
       keystrokeCount: dto.keystrokeCount ?? 0,
       mouseEventCount: dto.mouseEventCount ?? 0,
       idleSeconds: dto.idleSeconds ?? 0,
-      url: dto.url ?? null,
-      domain: dto.domain ?? null,
-      appName: dto.appName ?? null,
-      windowTitle: dto.windowTitle ?? null,
+      url: dto.url ?? undefined,
+      domain: dto.domain ?? undefined,
+      appName: dto.appName ?? undefined,
+      windowTitle: dto.windowTitle ?? undefined,
       durationSeconds: dto.durationSeconds ?? 60,
     });
 
@@ -119,10 +119,10 @@ export class ActivityService {
       keystrokeCount: e.keystrokeCount ?? 0,
       mouseEventCount: e.mouseEventCount ?? 0,
       idleSeconds: e.idleSeconds ?? 0,
-      url: e.url ?? null,
-      domain: e.domain ?? null,
-      appName: e.appName ?? null,
-      windowTitle: e.windowTitle ?? null,
+      url: e.url ?? undefined,
+      domain: e.domain ?? undefined,
+      appName: e.appName ?? undefined,
+      windowTitle: e.windowTitle ?? undefined,
       durationSeconds: e.durationSeconds ?? 60,
     }));
 

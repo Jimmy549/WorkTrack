@@ -15,59 +15,10 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthController = void 0;
 const common_1 = require("@nestjs/common");
 const swagger_1 = require("@nestjs/swagger");
-const class_validator_1 = require("class-validator");
 const auth_service_1 = require("./auth.service");
 const jwt_auth_guard_1 = require("../../common/guards/jwt-auth.guard");
 const current_user_decorator_1 = require("../../common/decorators/current-user.decorator");
-class RegisterDto {
-    fullName;
-    email;
-    password;
-    role;
-}
-__decorate([
-    (0, class_validator_1.IsString)(),
-    __metadata("design:type", String)
-], RegisterDto.prototype, "fullName", void 0);
-__decorate([
-    (0, class_validator_1.IsEmail)(),
-    __metadata("design:type", String)
-], RegisterDto.prototype, "email", void 0);
-__decorate([
-    (0, class_validator_1.IsString)(),
-    (0, class_validator_1.MinLength)(8, { message: 'Password must be at least 8 characters.' }),
-    __metadata("design:type", String)
-], RegisterDto.prototype, "password", void 0);
-__decorate([
-    (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsEnum)(['admin', 'manager', 'employee']),
-    __metadata("design:type", String)
-], RegisterDto.prototype, "role", void 0);
-class LoginDto {
-    email;
-    password;
-}
-__decorate([
-    (0, class_validator_1.IsEmail)(),
-    __metadata("design:type", String)
-], LoginDto.prototype, "email", void 0);
-__decorate([
-    (0, class_validator_1.IsString)(),
-    __metadata("design:type", String)
-], LoginDto.prototype, "password", void 0);
-class ChangePasswordDto {
-    oldPassword;
-    newPassword;
-}
-__decorate([
-    (0, class_validator_1.IsString)(),
-    __metadata("design:type", String)
-], ChangePasswordDto.prototype, "oldPassword", void 0);
-__decorate([
-    (0, class_validator_1.IsString)(),
-    (0, class_validator_1.MinLength)(8, { message: 'New password must be at least 8 characters.' }),
-    __metadata("design:type", String)
-], ChangePasswordDto.prototype, "newPassword", void 0);
+const auth_dto_1 = require("./dto/auth.dto");
 let AuthController = class AuthController {
     authService;
     constructor(authService) {
@@ -90,31 +41,115 @@ exports.AuthController = AuthController;
 __decorate([
     (0, common_1.Post)('register'),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
-    (0, swagger_1.ApiOperation)({ summary: 'Register a new user account' }),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Register a new user account',
+        description: `
+**How to use:**
+1. Provide fullName, email, password
+2. Optionally specify role (admin/manager/employee)
+3. If role not provided, defaults to 'employee'
+4. Returns JWT token on success
+
+**Example Request:**
+\`\`\`json
+{
+  "fullName": "John Doe",
+  "email": "john@example.com",
+  "password": "password123",
+  "role": "employee"
+}
+\`\`\`
+
+**Example Response:**
+\`\`\`json
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "_id": "507f1f77bcf86cd799439011",
+    "fullName": "John Doe",
+    "email": "john@example.com",
+    "role": "employee"
+  }
+}
+\`\`\`
+    `,
+    }),
     (0, swagger_1.ApiResponse)({ status: 201, description: 'Account created successfully.' }),
     (0, swagger_1.ApiResponse)({ status: 409, description: 'Email already registered.' }),
     (0, swagger_1.ApiResponse)({ status: 400, description: 'Validation error.' }),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [RegisterDto]),
+    __metadata("design:paramtypes", [auth_dto_1.RegisterDto]),
     __metadata("design:returntype", void 0)
 ], AuthController.prototype, "register", null);
 __decorate([
     (0, common_1.Post)('login'),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
-    (0, swagger_1.ApiOperation)({ summary: 'Login and receive a JWT access token' }),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Login and receive a JWT access token',
+        description: `
+**How to use:**
+1. Provide registered email and password
+2. Returns JWT token on success
+3. Use this token in Authorization header for protected routes
+
+**Example Request:**
+\`\`\`json
+{
+  "email": "john@example.com",
+  "password": "password123"
+}
+\`\`\`
+
+**Example Response:**
+\`\`\`json
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "_id": "507f1f77bcf86cd799439011",
+    "email": "john@example.com",
+    "role": "employee"
+  }
+}
+\`\`\`
+
+**Testing with dummy users:**
+- admin@test.com / password123
+- manager@test.com / password123
+- employee@test.com / password123
+    `,
+    }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Login successful.' }),
     (0, swagger_1.ApiResponse)({ status: 401, description: 'Invalid credentials.' }),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [LoginDto]),
+    __metadata("design:paramtypes", [auth_dto_1.LoginDto]),
     __metadata("design:returntype", void 0)
 ], AuthController.prototype, "login", null);
 __decorate([
     (0, common_1.Get)('me'),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Get current authenticated user profile' }),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Get current authenticated user profile',
+        description: `
+**How to use:**
+1. First login to get JWT token
+2. Click 'Authorize' button (🔓) at top of Swagger
+3. Enter: Bearer <your_token>
+4. Click 'Authorize' then 'Close'
+5. Now you can test this endpoint
+
+**Example Response:**
+\`\`\`json
+{
+  "sub": "507f1f77bcf86cd799439011",
+  "email": "john@example.com",
+  "role": "employee"
+}
+\`\`\`
+    `,
+    }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Current user payload.' }),
     (0, swagger_1.ApiResponse)({ status: 401, description: 'Missing or invalid token.' }),
     __param(0, (0, current_user_decorator_1.CurrentUser)()),
@@ -127,14 +162,38 @@ __decorate([
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Change the authenticated user\'s password' }),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Change the authenticated user\'s password',
+        description: `
+**How to use:**
+1. Must be authenticated (use Authorize button)
+2. Provide current password for verification
+3. Provide new password (min 8 characters)
+4. New password must be different from old
+
+**Example Request:**
+\`\`\`json
+{
+  "oldPassword": "password123",
+  "newPassword": "newpassword456"
+}
+\`\`\`
+
+**Example Response:**
+\`\`\`json
+{
+  "message": "Password changed successfully"
+}
+\`\`\`
+    `,
+    }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Password changed successfully.' }),
     (0, swagger_1.ApiResponse)({ status: 401, description: 'Current password incorrect.' }),
     (0, swagger_1.ApiResponse)({ status: 400, description: 'New password same as old, or validation error.' }),
     __param(0, (0, current_user_decorator_1.CurrentUser)()),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, ChangePasswordDto]),
+    __metadata("design:paramtypes", [Object, auth_dto_1.ChangePasswordDto]),
     __metadata("design:returntype", void 0)
 ], AuthController.prototype, "changePassword", null);
 exports.AuthController = AuthController = __decorate([

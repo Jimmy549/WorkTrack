@@ -11,7 +11,7 @@ export type TeamDocument = Team & Document;
 
 @Schema({ timestamps: true, collection: 'teams' })
 export class Team {
-  @Prop({ required: true, type: Types.ObjectId, ref: 'Company', index: true })
+  @Prop({ required: true, type: Types.ObjectId, ref: 'Company' })
   companyId!: Types.ObjectId;
 
   @Prop({ required: true, trim: true })

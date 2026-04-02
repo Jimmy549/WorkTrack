@@ -26,12 +26,14 @@ exports.AuthModule = AuthModule = __decorate([
             passport_1.PassportModule.register({ defaultStrategy: 'jwt' }),
             jwt_1.JwtModule.registerAsync({
                 inject: [config_1.ConfigService],
-                useFactory: (config) => ({
-                    secret: config.get('JWT_SECRET') ?? 'dev-secret',
-                    signOptions: {
-                        expiresIn: config.get('JWT_EXPIRES_IN') ?? '7d',
-                    },
-                }),
+                useFactory: (config) => {
+                    return {
+                        secret: config.get('JWT_SECRET') ?? 'dev-secret',
+                        signOptions: {
+                            expiresIn: '7d',
+                        },
+                    };
+                },
             }),
             mongoose_1.MongooseModule.forFeature([{ name: user_schema_1.User.name, schema: user_schema_1.UserSchema }]),
         ],

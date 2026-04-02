@@ -1,19 +1,6 @@
 import { AuthService } from './auth.service';
-import { JwtPayload } from '../../common/interfaces/jwt-payload.interface';
-declare class RegisterDto {
-    fullName: string;
-    email: string;
-    password: string;
-    role?: 'admin' | 'manager' | 'employee';
-}
-declare class LoginDto {
-    email: string;
-    password: string;
-}
-declare class ChangePasswordDto {
-    oldPassword: string;
-    newPassword: string;
-}
+import type { JwtPayload } from '../../common/interfaces/jwt-payload.interface';
+import { RegisterDto, LoginDto, ChangePasswordDto } from './dto/auth.dto';
 export declare class AuthController {
     private readonly authService;
     constructor(authService: AuthService);
@@ -44,4 +31,3 @@ export declare class AuthController {
         message: string;
     }>;
 }
-export {};

@@ -13,58 +13,11 @@ import {
   ApiResponse,
   ApiBearerAuth,
 } from '@nestjs/swagger';
-import {
-  IsEmail,
-  IsEnum,
-  IsOptional,
-  IsString,
-  MinLength,
-} from 'class-validator';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
-import { JwtPayload } from '../../common/interfaces/jwt-payload.interface';
-
-// ── DTOs ────────────────────────────────────────────────────────────────────
-
-/** Data Transfer Object for user registration */
-class RegisterDto {
-  @IsString()
-  fullName!: string;
-
-  @IsEmail()
-  email!: string;
-
-  @IsString()
-  @MinLength(8, { message: 'Password must be at least 8 characters.' })
-  password!: string;
-
-  /** Optional initial role; defaults to 'employee' in AuthService */
-  @IsOptional()
-  @IsEnum(['admin', 'manager', 'employee'])
-  role?: 'admin' | 'manager' | 'employee';
-}
-
-/** Data Transfer Object for user login */
-class LoginDto {
-  @IsEmail()
-  email!: string;
-
-  @IsString()
-  password!: string;
-}
-
-/** Data Transfer Object for changing password */
-class ChangePasswordDto {
-  @IsString()
-  oldPassword!: string;
-
-  @IsString()
-  @MinLength(8, { message: 'New password must be at least 8 characters.' })
-  newPassword!: string;
-}
-
-// ── Controller ───────────────────────────────────────────────────────────────
+import type { JwtPayload } from '../../common/interfaces/jwt-payload.interface';
+import { RegisterDto, LoginDto, ChangePasswordDto } from './dto/auth.dto';
 
 @ApiTags('Auth')
 @Controller({ path: 'auth', version: '1' })
@@ -77,7 +30,39 @@ export class AuthController {
    */
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Register a new user account' })
+  @ApiOperation({
+    summary: 'Register a new user account',
+    description: `
+**How to use:**
+1. Provide fullName, email, password
+2. Optionally specify role (admin/manager/employee)
+3. If role not provided, defaults to 'employee'
+4. Returns JWT token on success
+
+**Example Request:**
+\`\`\`json
+{
+  "fullName": "John Doe",
+  "email": "john@example.com",
+  "password": "password123",
+  "role": "employee"
+}
+\`\`\`
+
+**Example Response:**
+\`\`\`json
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "_id": "507f1f77bcf86cd799439011",
+    "fullName": "John Doe",
+    "email": "john@example.com",
+    "role": "employee"
+  }
+}
+\`\`\`
+    `,
+  })
   @ApiResponse({ status: 201, description: 'Account created successfully.' })
   @ApiResponse({ status: 409, description: 'Email already registered.' })
   @ApiResponse({ status: 400, description: 'Validation error.' })
@@ -91,7 +76,40 @@ export class AuthController {
    */
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Login and receive a JWT access token' })
+  @ApiOperation({
+    summary: 'Login and receive a JWT access token',
+    description: `
+**How to use:**
+1. Provide registered email and password
+2. Returns JWT token on success
+3. Use this token in Authorization header for protected routes
+
+**Example Request:**
+\`\`\`json
+{
+  "email": "john@example.com",
+  "password": "password123"
+}
+\`\`\`
+
+**Example Response:**
+\`\`\`json
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "_id": "507f1f77bcf86cd799439011",
+    "email": "john@example.com",
+    "role": "employee"
+  }
+}
+\`\`\`
+
+**Testing with dummy users:**
+- admin@test.com / password123
+- manager@test.com / password123
+- employee@test.com / password123
+    `,
+  })
   @ApiResponse({ status: 200, description: 'Login successful.' })
   @ApiResponse({ status: 401, description: 'Invalid credentials.' })
   login(@Body() dto: LoginDto) {
@@ -106,7 +124,26 @@ export class AuthController {
   @Get('me')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Get current authenticated user profile' })
+  @ApiOperation({
+    summary: 'Get current authenticated user profile',
+    description: `
+**How to use:**
+1. First login to get JWT token
+2. Click 'Authorize' button (🔓) at top of Swagger
+3. Enter: Bearer <your_token>
+4. Click 'Authorize' then 'Close'
+5. Now you can test this endpoint
+
+**Example Response:**
+\`\`\`json
+{
+  "sub": "507f1f77bcf86cd799439011",
+  "email": "john@example.com",
+  "role": "employee"
+}
+\`\`\`
+    `,
+  })
   @ApiResponse({ status: 200, description: 'Current user payload.' })
   @ApiResponse({ status: 401, description: 'Missing or invalid token.' })
   getMe(@CurrentUser() user: JwtPayload) {
@@ -122,7 +159,31 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Change the authenticated user\'s password' })
+  @ApiOperation({
+    summary: 'Change the authenticated user\'s password',
+    description: `
+**How to use:**
+1. Must be authenticated (use Authorize button)
+2. Provide current password for verification
+3. Provide new password (min 8 characters)
+4. New password must be different from old
+
+**Example Request:**
+\`\`\`json
+{
+  "oldPassword": "password123",
+  "newPassword": "newpassword456"
+}
+\`\`\`
+
+**Example Response:**
+\`\`\`json
+{
+  "message": "Password changed successfully"
+}
+\`\`\`
+    `,
+  })
   @ApiResponse({ status: 200, description: 'Password changed successfully.' })
   @ApiResponse({ status: 401, description: 'Current password incorrect.' })
   @ApiResponse({ status: 400, description: 'New password same as old, or validation error.' })
